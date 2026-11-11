@@ -2,21 +2,25 @@
 
 ## (Unreleased changes)
 
-### Added
+Added
 
 - [Add support for plural forms in templates](https://mismiy.dev/2026-09-08-pluralization)
 - [Add tags to the template context for the index page](https://mismiy.dev/2026-09-04-tags-in-index-page)
 - [Add `--server` option to run a development web server.](https://mismiy.dev/2026-09-04-server-command)
 - [Add support for separating front matter with triple-dashes instead of blank line.](https://mismiy.dev/2026-08-16-dashdashdash)
 
-### Deprecated
+Changes
+
+- [Moved development files to Codeberg](https://mismiy.dev/2026-11-11-codeberg)
+
+Deprecated
 
 - The rarely-used `-s` shorthand for the `--static` option is deprecated
   and may be removed in a future release.
 
 ## 0.2.0 (2026-08-05)
 
-### Added
+Added
 
 - [Add support for reading defaults from `mismiy-config.yaml`.](https://mismiy.dev/2026-07-27-config)
 - [Add support for icon and logo in Atom feed.](https://mismiy.dev/2026-07-26-icons)
@@ -32,14 +36,14 @@
 - [Page context has `links_by_rel` to allow including specific links in page templates.](https://mismiy.dev/2025-12-18-prev-next)
 - [Posts have `next` and `prev` links.](https://mismiy.dev/2025-12-18-prev-next)
 
-### Changed
+Changed
 
 - In the template context the body of the page is now `body_html`. This is so that HTML-valued
   fields—which have to be interpolated with triple-braces—all have names ending in `_html`.
 
 ## [0.1.0] (2025-07-27)
 
-### Added
+Added
 
 - Add command to convert a directory containing Markdown files in to a bare-bones blog:
   - an index page with reverse-chronological list of posts,

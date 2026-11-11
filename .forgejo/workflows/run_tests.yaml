@@ -16,7 +16,7 @@ jobs:
         export PATH=$(pipx environment --value PIPX_BIN_DIR):$PATH
         poetry run mismiy -o /pub --omit-dot-html && echo Pages built OK
     - name: Publish pages
-      if: ${{ forge.ref == 'refs/heads/main'}}
+      if: forge.ref_name == 'main' || forge.ref_name == 'develop'
       uses: https://codeberg.org/git-pages/action@v2
       with:
         site: https://${{ forge.repository_owner }}.codeberg.page/mismiy/
