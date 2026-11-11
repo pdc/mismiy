@@ -7,18 +7,23 @@ jobs:
     - uses: actions/checkout@v7
     - name: Run tests
       run: |
+        # Ensure apps installed with pipx are available.
         export PATH=$(pipx environment --value PIPX_BIN_DIR):$PATH
         pipx install poetry
+
+        # Run lint and tests.
         poetry install
-        poetry run python -munittest
+        poetry run flake8 mismiy tests --count --show-source --statistics --exit-zero
+        poetry run python -munittest --buffer --locals
     - name: Build pages
       run: |
         export PATH=$(pipx environment --value PIPX_BIN_DIR):$PATH
-        poetry run mismiy -o /pub --omit-dot-html && echo Pages built OK
+        poetry run mismiy && echo Pages built OK
+        # Don’t use --omit-dot-html because Codeberg pages don’t work without the suffix.
     - name: Publish pages
       if: forge.ref_name == 'main' || forge.ref_name == 'develop'
       uses: https://codeberg.org/git-pages/action@v2
       with:
         site: https://${{ forge.repository_owner }}.codeberg.page/mismiy/
         token: ${{ forge.token }}
-        source: /pub
+        source: pub
