@@ -1,3 +1,4 @@
+---
 title: Resource description
 summary: Embedding and inlining information about a post in a Mismiy post.
 author: Damian Cugley
@@ -6,7 +7,7 @@ tags:
 - images
 - figures
 - Mustache templates
-
+---
 
 When I feed a [mismiy.dev] post in to Google’s [PageSpeed Insights] it says nice
 things about the page speed and accessibility (which are easy because there is not
@@ -509,6 +510,6 @@ of the first few words of the main content is not satisfactory.
 [SPARQL]: https://sparql.dev
 [StrictYAML]: https://hitchdev.com/strictyaml/
 [structured data markup]: https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data
-[the figures post]: ./2026-03-08-figures.html
-[the prev-next post]: ./2025-12-18-prev-next.html
-[the previous post]: ./2026-04-12-external-meta.html
+[the figures post]: ./2026-03-08-figures.md
+[the prev-next post]: ./2025-12-18-prev-next.md
+[the previous post]: ./2026-04-12-external-meta.md

@@ -8,8 +8,8 @@ from typing import Any, Self
 from uuid import UUID, uuid5
 from zoneinfo import ZoneInfo
 
-import mistletoe
 from babel import Locale
+from mistletoe.block_token import Document
 from strictyaml import Any as Any_Yaml
 from strictyaml import (
     Datetime,
@@ -26,6 +26,8 @@ from strictyaml import (
     as_document,
 )
 from strictyaml import load as yaml_load
+
+from mismiy.renderer import MismiyRenderer
 
 from .links import Link, munged, url_relative_to
 from .mustache_utils import ExpandedDate
@@ -118,6 +120,7 @@ class Figure:
     height: int | None = None
     alt: str | None = None
     _srcset: str | None = None
+    omit_dot_html: bool | None = None
 
     @property
     def src(self):
@@ -143,7 +146,7 @@ class Figure:
         The outermost <p>…</p> is stripped off.
         """
         if self.caption:
-            return without_p(mistletoe.markdown(self.caption))
+            return self._render(self.caption)
 
     @property
     def description_html(self):
@@ -152,7 +155,7 @@ class Figure:
         The outermost <p>…</p> is stripped off.
         """
         if self.description:
-            return without_p(mistletoe.markdown(self.description))
+            return self._render(self.description)
 
     @classmethod
     def from_spec(cls, spec: dict):
@@ -174,6 +177,10 @@ class Figure:
                 width=spec.get("width"),
                 height=spec.get("height"),
             )
+
+    def _render(self, text: str) -> str:
+        with MismiyRenderer(self.omit_dot_html) as renderer:
+            return without_p(renderer.render(Document(text)))
 
 
 def without_p(html: str) -> str:
@@ -200,7 +207,7 @@ class Page:
     def context(self, locale: Locale, tagging: Tagging, *, omit_dot_html=False) -> dict:
         result = self.reference(locale, tagging, omit_dot_html=omit_dot_html)
         result["dotdotslash"] = self.dotdotslash
-        result["body_html"] = self.body_html()
+        result["body_html"] = self.body_html(omit_dot_html=omit_dot_html)
 
         links_by_rel = {}
         links = []
@@ -212,6 +219,8 @@ class Page:
         result["links_by_rel"] = links_by_rel
 
         if figures := self.resolve_figures():
+            for figure in figures:
+                figure.omit_dot_html = omit_dot_html
             result["figures"] = figures
             result["figures_by_id"] = {f.id: f for f in figures}
         if data := self.meta.get("data"):
@@ -247,9 +256,10 @@ class Page:
             ]
         return result
 
-    def body_html(self):
+    def body_html(self, omit_dot_html=False) -> str:
         """The body of the entry, formatted as HTML fragment."""
-        return mistletoe.markdown(self.body)
+        with MismiyRenderer(omit_dot_html=omit_dot_html) as renderer:
+            return renderer.render(Document(self.body))
 
     def make_id(self, feed_id: str):
         """Given id of feed, create a unique id for this post."""

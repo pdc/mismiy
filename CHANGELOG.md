@@ -4,6 +4,7 @@
 
 Added
 
+- [Allow relative links to be written ending in .md](https://mismiy.dev/posts/2026-11-22-strip-md)
 - [Add support for plural forms in templates](https://mismiy.dev/2026-09-08-pluralization)
 - [Add tags to the template context for the index page](https://mismiy.dev/2026-09-04-tags-in-index-page)
 - [Add `--server` option to run a development web server.](https://mismiy.dev/2026-09-04-server-command)
@@ -18,7 +19,7 @@ Deprecated
 - The rarely-used `-s` shorthand for the `--static` option is deprecated
   and may be removed in a future release.
 
-## 0.2.0 (2026-08-05)
+## [0.2.0] (2026-08-05)
 
 Added
 
@@ -51,7 +52,6 @@ Added
   - non-post pages like an about page,
   - very basic navigation using tags, and
   - an Atom feed so it can be read in an RSS reader.
-
 
 [0.1.0]: https://github.com/pdc/mismiy/releases/tag/0.1.0
 [0.2.0]: https://github.com/pdc/mismiy/releases/tag/0.2.0

@@ -1,5 +1,6 @@
 from dataclasses import dataclass, replace
 from typing import Protocol, TypeVar
+from urllib.parse import urlsplit
 
 
 @dataclass
@@ -25,6 +26,12 @@ def munged(link: TLink, *, omit_dot_html=False) -> TLink:
 
     If the href field does not need munging, the original object is returned.
     """
+    if urlsplit(link.href).netloc:
+        # Absolute URL. For now we leave them alone.
+        return link
+    if link.href.endswith((".md", ".markdown")):
+        href, _, _ = link.href.rpartition(".")
+        return replace(link, href=href if omit_dot_html else href + ".html")
     if omit_dot_html and link.href.endswith(".html"):
         return replace(link, href=link.href[:-5])  # pyright: ignore[reportArgumentType]
     return link

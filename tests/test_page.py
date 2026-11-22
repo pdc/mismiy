@@ -325,6 +325,34 @@ class TestPageFigures(unittest.TestCase):
             ],
         )
 
+    def test_passes_on_omit_dot_html_flag(self):
+        page = Page("2026-11-22-md", {"figures": [{"src": "foo.jpeg"}]}, "Hello world")
+
+        result = page.context(en_GB, some_tagging, omit_dot_html=True)
+
+        # Then the figures without ids have ids invented.
+        self.assertEqual(
+            result["figures"],
+            [
+                Figure(id="fig1", src_by_res={"1x": "foo.jpeg"}, omit_dot_html=True),
+            ],
+        )
+
+
+class TestFigure(unittest.TestCase):
+
+    def test_munges_links_in_context_and_description(self):
+        figure = Figure(
+            "x",
+            {"1x": "png.gif"},
+            "See [here](here.md)",
+            "See [there](there.md)",
+            omit_dot_html=False,
+        )
+
+        self.assertEqual(figure.caption_html, 'See <a href="here.html">here</a>')
+        self.assertEqual(figure.description_html, 'See <a href="there.html">there</a>')
+
 
 class TestPostId(unittest.TestCase):
     def test_can_make_id_relative_to_uuid(self):
@@ -361,4 +389,80 @@ class TestPostId(unittest.TestCase):
         self.assertEqual(
             post.make_id("http://some.example/foo/bar"),
             "tag:alleged.org.uk,2024:mismiy:test:1234",
+        )
+
+
+class TestPageHrefMunging(unittest.TestCase):
+    def test_renders_html_as_paragraph_sequence(self):
+        # This just belatedly confirms we're using a Markdown formatter.
+
+        page = Page("a", {}, "Hello world!\n\nHaving a great time!")
+        result = page.body_html()
+
+        self.assertEqual(
+            result,
+            dedent("""\
+                <p>Hello world!</p>
+                <p>Having a great time!</p>
+                """),
+        )
+
+    def test_omits_dot_html_for_relative_hrefs(self):
+        page = Page(
+            "a",
+            {},
+            dedent("""\
+                See [here](https://bad.example/here.html) for more.
+
+                Go [there](there.html) for less.
+                Be [where](./where.html) for fewer.
+                """),
+        )
+        result = page.body_html(omit_dot_html=True)
+
+        self.assertEqual(
+            result,
+            dedent("""\
+                <p>See <a href="https://bad.example/here.html">here</a> for more.</p>
+                <p>Go <a href="there">there</a> for less.
+                Be <a href="./where">where</a> for fewer.</p>
+                """),
+        )
+
+    def test_replaces_markdown_suffixes_with_html(self):
+        page = Page(
+            "a",
+            {},
+            dedent("""\
+                Go [there](there.md) for less.
+                Be [where](./where.markdown) for fewer.
+                """),
+        )
+        result = page.body_html(omit_dot_html=False)
+
+        self.assertEqual(
+            result,
+            dedent("""\
+                <p>Go <a href="there.html">there</a> for less.
+                Be <a href="./where.html">where</a> for fewer.</p>
+                """),
+        )
+
+    def test_strips_markdown_suffixes_when_omit_dot_html(self):
+        page = Page(
+            "a",
+            {},
+            dedent("""\
+                Go [there](there.md) for less.
+                Be [where](./where.markdown) for fewer.
+                """),
+        )
+        result = page.body_html(omit_dot_html=True)
+
+        self.assertEqual(
+            result,
+            dedent("""\
+                <p>Go <a href="there">there</a> for less.
+                Be <a href="./where">where</a> for fewer.</p>
+                """),
         )

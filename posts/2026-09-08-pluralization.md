@@ -34,13 +34,12 @@ In English the tags are `one` and `other`.
 There is an ICU message format that uses these tags to select
 different variations on a sentence:
 
-```
+```txt
 {count, plural, one{There is # post.} other{There are # posts.}}
 ```
 
 We won’t be using this format directly, but will be taking some
 ideas from it.
-
 
 ## How Mismiy can help
 
@@ -73,7 +72,6 @@ How does Mismiy get the pluralization information? We can use
 CLDR plural rules. This seems a little more elegant than hard-coding
 the English plural forms in to the template.
 
-
 ## More Babel
 
 Since we are adding Babel to the project, we can re-examine
@@ -90,17 +88,14 @@ The lambdas that are added to the context also
 now have the `Locale` object supplied when they are added to the context.
 We no longer call the standard library `setlocale` function.
 
-
 ## In the templates
 
 The only place we use this new feature in the Mismiy templates is in the list
 of tags on the index pages. A lot of machinery for [one little ‘s’].
 
-
-
 [Babel]: https://babel.pocoo.org/en/latest/api/core.html#babel.core.Locale.plural_form
 [Plural Rules]: https://cldr.unicode.org/index/cldr-spec/plural-rules
-[the post about dates]: ./2024-05-19-dates.html
+[the post about dates]: ./2024-05-19-dates.md
 [Unicode CLDR Project]: https://cldr.unicode.org
 [Unicode Technical Standard #35]: https://www.unicode.org/reports/tr35/tr35-33/tr35-numbers.html#Language_Plural_Rules
 [one little ‘s’]: https://www.youtube.com/watch?v=o8WeXem5YMQ

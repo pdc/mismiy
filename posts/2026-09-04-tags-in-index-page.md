@@ -20,7 +20,6 @@ The former was already almost possible: the page references in the
 is just a list of strings, and does not expose the URLs for the links
 to the tags (although as it happens the template writer could guess).
 
-
 ## Tag cloud
 
 Tag clouds come in two main flavours. First, an alphabetical list
@@ -44,7 +43,6 @@ For a really long list a searchable user interface might be nice
 (although it would be less code to just list the tags and let the
 user use their web browser’s search-in-page feature).
 
-
 ## How Mismiy can help
 
 In the template context for the index page, the page references in the
@@ -67,7 +65,6 @@ but  the techniques in [the post about lambdas] won’t work if the
 data is a list because of the way Mustache’s rules about sections
 work.)
 
-
 ## Changes to the index page
 
 After all this, I did not use the elaborate tag-cloud or tag-selection user interface
@@ -80,5 +77,5 @@ it on small screens. The tags are augmented with the post count so the reader
 gets an idea of which ones narrow down the index the most. More about that in
 [the next post].
 
-[the post about lambdas]: ./2026-07-19-lambdas.html
-[the next post]: ./2026-09-08-pluralization.html
+[the post about lambdas]: ./2026-07-19-lambdas.md
+[the next post]: ./2026-09-08-pluralization.md

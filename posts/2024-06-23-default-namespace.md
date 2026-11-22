@@ -1,9 +1,11 @@
+---
 title: Making the feed document use the default XML namespace
 published: 2024-06-23
 author: Damian Cugley
 tags:
 - Atom
 - XML
+---
 
 When I wrote about [implementing the Atom format][1], I said that XML
 processors should not care what namespace prefix we use in the XML.
@@ -31,9 +33,5 @@ To a namespace-aware XML processor the two are equivalent. To a
 processor that attempts to second-guess XML to cope with badly
 formatted feeds, this might make all the difference.
 
-
-
-
-
-[1]: 2024-05-26-atom.html
+[1]: 2024-05-26-atom.md
 [Feed Validator]: https://validator.w3.org/feed/

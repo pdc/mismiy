@@ -72,10 +72,12 @@ class TestGen(TempDirMixin, unittest.TestCase):
         self.add_page("about", "title: Hello\n\nHello, World!")
         self.add_tpl(
             "page.html",
-            "<!DOCTYPE html><title>{{ title }}</title><body>\n"
-            "<h1>{{ title }}</h1>\n"
-            "{{{body_html}}}\n"
-            "{{> footer.html }}</body>\n",
+            dedent("""\
+                <!DOCTYPE html><title>{{ title }}</title><body>
+                <h1>{{ title }}</h1>
+                {{{body_html}}}
+                {{> footer.html }}</body>
+                """),
         )
         self.add_tpl("footer.html", "<aside>Footer</aside>\n")
 
@@ -86,11 +88,68 @@ class TestGen(TempDirMixin, unittest.TestCase):
         self.assertTrue(html_path.exists())
         self.assertEqual(
             html_path.read_text(),
-            "<!DOCTYPE html><title>Hello</title><body>\n"
-            "<h1>Hello</h1>\n"
-            "<p>Hello, World!</p>\n\n"
-            "<aside>Footer</aside>\n"
-            "</body>\n",
+            dedent("""\
+                <!DOCTYPE html><title>Hello</title><body>
+                <h1>Hello</h1>
+                <p>Hello, World!</p>
+
+                <aside>Footer</aside>
+                </body>
+                """),
+        )
+
+    def test_replaces_md_with_html_in_relative_links(self):
+        self.add_tpl("page.html", "{{{body_html}}}")
+        self.add_page(
+            "a",
+            dedent("""\
+            ---
+            title: a
+            ---
+            So [hello](world.md) is a link.
+
+            Other link [greetings](https://foo.example/foo.md).
+            """),
+        )
+
+        gen = Gen(self.tpl_dir)
+        gen.render_pages(self.loader, self.pub_dir)
+
+        html_path = self.pub_dir / "a.html"
+        self.assertTrue(html_path.exists())
+        self.assertEqual(
+            html_path.read_text(),
+            dedent("""\
+                <p>So <a href="world.html">hello</a> is a link.</p>
+                <p>Other link <a href="https://foo.example/foo.md">greetings</a>.</p>
+                """),
+        )
+
+    def test_strips_md_when_omit_dot_html(self):
+        self.add_tpl("page.html", "{{{body_html}}}")
+        self.add_page(
+            "a",
+            dedent("""\
+            ---
+            title: a
+            ---
+            So [hello](world.md) is a link.
+
+            Other link [greetings](https://foo.example/foo.md).
+            """),
+        )
+
+        gen = Gen(self.tpl_dir, omit_dot_html=True)
+        gen.render_pages(self.loader, self.pub_dir)
+
+        html_path = self.pub_dir / "a.html"
+        self.assertTrue(html_path.exists())
+        self.assertEqual(
+            html_path.read_text(),
+            dedent("""\
+                <p>So <a href="world">hello</a> is a link.</p>
+                <p>Other link <a href="https://foo.example/foo.md">greetings</a>.</p>
+                """),
         )
 
     def test_render_page_with_tags(self):
