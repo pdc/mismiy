@@ -306,22 +306,22 @@ class TestPageFigures(unittest.TestCase):
             {
                 "figures": [
                     {"src": "foo.jpeg"},
-                    {"id": "marzipan", "src": "bar.jpeg"},
+                    {"id": "max", "src": "bar.jpeg"},
                     {"src": "baz.jpeg"},
                 ]
             },
             "Hello world",
         )
 
-        result = page.context(en_GB, some_tagging)
+        result = page.context(en_GB, some_tagging, omit_dot_html=False)
 
         # Then the figures without ids have ids invented.
         self.assertEqual(
             result["figures"],
             [
-                Figure(id="fig1", src_by_res={"1x": "foo.jpeg"}),
-                Figure(id="marzipan", src_by_res={"1x": "bar.jpeg"}),
-                Figure(id="fig2", src_by_res={"1x": "baz.jpeg"}),
+                Figure(id="fig1", src_by_res={"1x": "foo.jpeg"}, omit_dot_html=False),
+                Figure(id="max", src_by_res={"1x": "bar.jpeg"}, omit_dot_html=False),
+                Figure(id="fig2", src_by_res={"1x": "baz.jpeg"}, omit_dot_html=False),
             ],
         )
 
