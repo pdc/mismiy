@@ -1,3 +1,4 @@
+import logging
 import re
 import shutil
 from collections.abc import Mapping, Sequence
@@ -16,6 +17,8 @@ from .loader import Figure, Loader, Page, datetime_naïve
 from .mustache_utils import as_duration_lambda, locale_date_lambda, locale_plural_lambda
 from .tagging import Tagging
 from .xml import Doc, Elt
+
+logger = logging.getLogger(__name__)
 
 
 class Gen:
@@ -183,8 +186,10 @@ class Gen:
                             x["first"] = True
                         elif isinstance(x, object):
                             x.first = True
-                    except TypeError as e:
-                        print(e)
+                    except TypeError:
+                        logger.error(
+                            "Failed to masrk first element of %r", exc_info=True
+                        )
 
         if figures := context.get("figures"):
             body_html = self._render_figures(

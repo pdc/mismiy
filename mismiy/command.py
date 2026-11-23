@@ -1,14 +1,16 @@
 import contextlib
+import logging
 import shutil
 import socket
 import sys
 import time
 from argparse import ArgumentParser, Namespace
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import override
+from typing import cast, override
 
 from strictyaml import Bool, Int, Map, Optional, Str, UniqueSeq
 from strictyaml import load as yaml_load
@@ -17,6 +19,9 @@ from watchdog.observers import Observer
 
 from mismiy.gen import Gen
 from mismiy.loader import Loader
+
+logger = logging.getLogger(__name__)
+
 
 # The schema for `mismiy-config.yaml`
 config_schema = Map(
@@ -61,7 +66,8 @@ class Config:
 
         config_file = Path("mismiy-config.yaml")
         if config_file.exists():
-            defaults = yaml_load(config_file.read_text(), config_schema).data
+            doc = yaml_load(config_file.read_text(), config_schema)
+            defaults = cast(OrderedDict, doc.data)
         else:
             defaults = {}
 
@@ -153,7 +159,7 @@ class GeneratingEventHandler(FileSystemEventHandler):
         self.loader.flush()
         self.gen.render_pages(self.loader, self.out_dir)
         duration = time.perf_counter() - start
-        print(f"Generated again in {duration:.2f}s.")
+        logger.info("Generated again in %.2fs.", duration)
 
     def on_created(self, event):
         # for now we regenerate everything; this saves us having to work out dependencies.
@@ -183,7 +189,7 @@ class TemplateFlushingEventHandler(FileSystemEventHandler):
         self.gen.flush_tpls()
         self.gen.render_pages(self.loader, self.out_dir)
         duration = time.perf_counter() - start
-        print(f"Reloaded templates and generated again in {duration:.2f}s.")
+        logger.info("Reloaded templates and generated again in %.25fs.", duration)
 
     def on_created(self, event):
         # for now we regenerate everything; this saves us having to work out dependencies.
@@ -215,7 +221,7 @@ class CopyingEventHandler(FileSystemEventHandler):
         shutil.copy2(changed_file, self.out_dir / relative_path)
 
         duration = time.perf_counter() - start
-        print(f"Updated {self.out_dir / relative_path} in {duration:.2f}s.")
+        logger.info("Updated %s in %.2fs.", self.out_dir / relative_path, duration)
 
     def on_created(self, event):
         # for now we regenerate everything; this saves us having to work out dependencies.
@@ -226,6 +232,16 @@ class CopyingEventHandler(FileSystemEventHandler):
         self.again(event.src_path)
 
 
+class LoggingSimpleHTTPRequestHandler(SimpleHTTPRequestHandler):
+    logger = logging.getLogger(SimpleHTTPRequestHandler.__module__)
+
+    def log_message(self, format: str, *args) -> None:
+        self.logger.info(format, *args)
+
+    def log_error(self, format: str, *args) -> None:
+        self.logger.error(format, *args)
+
+
 class DirectorySettingHttpServer(ThreadingHTTPServer):
     """Web server serving files from a specified file-system directory."""
 
@@ -234,7 +250,7 @@ class DirectorySettingHttpServer(ThreadingHTTPServer):
     def __init__(self, dir_path: Path, server_address: tuple[str, int]):
         """Create a server, specifying the directory path."""
         self.dir_path = dir_path
-        super().__init__(server_address, SimpleHTTPRequestHandler)
+        super().__init__(server_address, LoggingSimpleHTTPRequestHandler)
 
     # The following function is snarfed from standard library `http.server`.
     # It ensures the server listens to beoth IPv4 and IPv6 (when available) on
@@ -251,9 +267,7 @@ class DirectorySettingHttpServer(ThreadingHTTPServer):
     @override
     def finish_request(self, request, client_address):
         # This only works because self.RequestHandlerClass takes an extra parameter `directory`.
-        self.RequestHandlerClass(
-            request, client_address, self, directory=self.dir_path
-        )  # pyright: ignore[reportCallIssue]
+        self.RequestHandlerClass(request, client_address, self, directory=self.dir_path)
 
 
 def main(argv: list[str] | None = None):
@@ -284,8 +298,32 @@ def main(argv: list[str] | None = None):
         default=None,
         help="Change the cut-off date for unpublished articles.",
     )
+    arg_parser.add_argument(
+        "--verbose",
+        "-v",
+        action="count",
+        default=1,
+        help="Increase the number of messages printed.",
+    )
+    arg_parser.add_argument(
+        "--quiet",
+        "-q",
+        action="count",
+        default=0,
+        help="Suppress all messages except errors.",
+    )
     args = arg_parser.parse_args(argv)
     config = Config.from_arguments(args)
+
+    verbose = max(0, min(2, args.verbose - args.quiet))
+    logging.basicConfig(
+        level=[logging.ERROR, logging.WARN, logging.INFO, logging.DEBUG][1 + verbose],
+        format=(
+            "%(asctime)s %(levelname)s %(name)s – %(message)s"
+            if args.server
+            else "%(message)s"
+        ),
+    )
 
     now = args.as_of or datetime.now()
     include_drafts = (
@@ -316,12 +354,12 @@ def main(argv: list[str] | None = None):
             if args.server:
                 host = config.bind or "localhost"
                 host = f"[{host}]" if ":" in host else host
-                print(f"Listening to http://{host}:{config.port} ...")
+                logger.info("Listening to http://%s:%d ...", host, config.port)
                 addr = (config.bind, config.port)
                 with DirectorySettingHttpServer(config.out_dir, addr) as httpd:
                     httpd.serve_forever()
             else:
-                print("Watching for changes ...")
+                logger.info("Watching for changes ...")
                 while True:
                     time.sleep(1)
         except KeyboardInterrupt:

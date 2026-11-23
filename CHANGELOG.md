@@ -4,7 +4,8 @@
 
 Added
 
-- [Allow relative links to be written ending in .md](https://mismiy.dev/posts/2026-11-22-strip-md)
+- [Control the amoutn of logging with `-v` and `-q`](https://mismiy.dev/2026-11-23-logging)
+- [Allow relative links to be written ending in .md](https://mismiy.dev/2026-11-22-strip-md)
 - [Add support for plural forms in templates](https://mismiy.dev/2026-09-08-pluralization)
 - [Add tags to the template context for the index page](https://mismiy.dev/2026-09-04-tags-in-index-page)
 - [Add `--server` option to run a development web server.](https://mismiy.dev/2026-09-04-server-command)

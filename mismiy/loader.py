@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -33,6 +34,8 @@ from .links import Link, munged, url_relative_to
 from .mustache_utils import ExpandedDate
 from .tagging import Tagging
 from .xml import Elt
+
+logger = logging.getLogger(__name__)
 
 NAMESPACE_BLOG = UUID("30c72114-7908-4a69-84ff-7ed69090220d")
 
@@ -362,7 +365,7 @@ class Source:
             meta_file = self.pages_dir / self.meta_file_name
             if meta_file.exists():
                 self._meta = yaml_load(meta_file.read_text(), meta_schema).data
-                print("Loaded metadata from", meta_file)
+                logger.info("Loaded metadata from %s", meta_file)
             else:
                 self._meta = {}
             # Ensure we have the minimum metadata.
