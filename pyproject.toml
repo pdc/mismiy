@@ -1,24 +1,28 @@
 [project]
 name = "mismiy"
-version = "0.3.0.dev"
+version = "0.3.0a0"
 description = "Yet another static site generator."
 authors = [{ name = "Damian Cugley", email = "pdc@alleged.org.uk" }]
 readme = "README.md"
 license = "GPL-3.0-or-later"
-license-files = ["LICENSE"]
+license-files = ["LICENCE.txt"]
 dependencies = [
     "strictyaml >= 1.7.3, < 2",
     "mistletoe >= 1.3.0, < 2",
     "chevron >= 0.14.0, < 0.15.0",
     "watchdog >= 4.0.0, < 5.0",
-    "babel (>=2.18.0,<3.0.0)",
+    "babel >= 2.18.0, < 3.0.0",
 ]
 requires-python = ">= 3.11, < 4"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
 
 [project.urls]
 homepage = "https://mismiy.dev"
-source = "https://github.com/pdc/mismiy"
-changelog = "https://raw.githubusercontent.com/pdc/mismiy/refs/heads/develop/CHANGELOG.md"
+source = "https://codeberg.org/pdc/mismiy"
+changelog = "https://codeberg.org/pdc/mismiy/src/branch/main/CHANGELOG.md"
 
 [project.scripts]
 mismiy = 'mismiy.command:main'
@@ -35,10 +39,10 @@ dev = [
 profile = "black"
 
 [tool.basedpyright]
-# On of: off", "basic", "standard", "strict", "recommended", "all"
+# One of: off", "basic", "standard", "strict", "recommended", "all"
 typeCheckingMode = "standard"
 reportUnusedCallResult = false
 
 [build-system]
-requires = ["poetry-core"]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"

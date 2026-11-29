@@ -294,6 +294,7 @@ def main(argv: list[str] | None = None):
     )
     arg_parser.add_argument(
         "--as-of",
+        metavar="DATE",
         type=datetime.fromisoformat,
         default=None,
         help="Change the cut-off date for unpublished articles.",
