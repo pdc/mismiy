@@ -11,27 +11,31 @@ Status: We have the bare minimum to be a blog:
 - an index page with reverse-chronological list of posts,
 - post pages with a link back to the index,
 - non-post pages like an about page,
-- very basic navigation using tags, and
+- support for images and page metadata,
+- basic navigation using tags, and
 - an Atom feed so it can be read in an RSS reader.
 
 _Mismiy_ is pronounced /ˈmɪsmɪj/ ‘Miss me?’
 
 ## Getting started
 
+This is a Python package, so it will be easiest to install using [Pipx] or [uv].
+You can install with `pipx install mismiy` and run the command
+with `mismiy`, or alternatively you can run the command with
+`uvx mismiy`.
+
 For now the way to use this package is a bit primitive:
 
-1. You need to have installed [Python] and [Python Poetry].
-2. Copy the Mismiy project in to a directory, say `~/src/mismiy`.
-3. Create a separate folder, say `~/my-bloggy-blog`, copy  `~/src/mismiy/templates` in
-  to it, and create directories `posts`, `static`, and `pub`.
-4. Create posts in the `posts` directory (in the format described below).
-5. Copy stylesheets and the files they need to the `static` directory.
-6. In `~/src/mismiy` run `eval $(poetry env activate)` to activate the virtual environment,
-  then `cd` to `~/my-bloggy-blog` and run the command `mismiy -w`.
-7. In a separate terminal window, visit `~/my-bloggy-blog/pub`. There should be
-  some HTML files here now. Run the command `python -mhttp.server`.
-8. Open <http://localhost:8000/> and you should have an index page.
-9. Edit the templates or the style sheets to change the appearance of your blog.
+1. Copy the Mismiy project in to a directory, say `~/src/mismiy`.
+2. Create a separate folder, say `~/my-bloggy-blog`, copy `~/src/mismiy/templates`
+   and `~/src/mismiy/static` in
+   to it, and create directories `posts`, `static`, and `pub`.
+3. Create posts in the `posts` directory (in the format described below).
+4. Copy stylesheets and the files they need to the `static` directory.
+5. Run `mismiy --server` to convert your Markdown files in to HTML
+   and serve them from <http://localhost:8000>.
+6. After editing the Markdown files, refresh the web page to see updates.
+7. Edit the templates or the style sheets to change the appearance of your blog.
 
 Future versions may automate away some of the above steps.
 
@@ -40,8 +44,10 @@ Future versions may automate away some of the above steps.
 A _post_ is a file that looks a like this:
 
 ```markdown
+---
 title: Greetings from Blefuscu
 author: Lalcom
+---
 
 **Lilliput** and **Blefuscu** are two fictional island nations that appear
 in the first part of the 1726 novel _Gulliver's Travels_ by [Jonathan Swift].
@@ -49,8 +55,8 @@ in the first part of the 1726 novel _Gulliver's Travels_ by [Jonathan Swift].
 [Jonathan Swift]: https://en.wikipedia.org/wiki/Jonathan_Swift
 ```
 
-The first section defines metadata like the title and author name. It ends with
-the first blank line. The rest of the file is [Markdown] text.
+The first section (between the two sets of triple-dashes) defines
+metadata like the title and author name. The rest of the file is [Markdown] text.
 
 Within the Markdown code a paragraph containing only an image tag is used to
 insert a figure. For example, `![A sunny meadow](fig1)` looks up the figure with
@@ -71,10 +77,11 @@ The `author` field can be a string, or can be a nested object with `name` (requi
 `uri` and `email` fields (both optional). Nested objects are shown indented below `author:` key, like this:
 
 ```yaml
+title: My Morning Routine
 author:
-    name: Quizzog the Magnificent
-    email: quiz@snaggleheim.example
-    url: https://snaggleheim.example/bibliocrats/quiz
+  name: Quizzog the Magnificent
+  email: quiz@snaggleheim.example
+  url: https://snaggleheim.example/bibliocrats/quiz
 ```
 
 The `id` field is a URI uniquely identifying this post. It is used in the Atom feed.
@@ -228,52 +235,52 @@ The special templates `figure.html` and `atom_figure.html` are used for renderin
 
 The context for a page or post template includes the following:
 
-Key | Value
---- | ---
-`author` | An object with fields `name`, `uri`, and `email`; the latter two may be null
-`body_html` | The text of the page, converted to HTML fragments
-`dotdotslash` | Relative URL to the root of the blog: a sequence zero or more repetitions of `../` that can be prepended to a relative URL
-`href` | URL of the page, relative to the base URL of the blog
-`name` | Name of the page, formed from the file name without `.md` or `.markdown` suffix
-`published` | A date object, as described below
-`tags` | If this page has tags, then a list of tag objects with `label`, `href`, and `count` fields
-`updated` | A date object, as described below, or null
-`summary` | Plain-text summary of the page, if supplied.
-`data` | Structured data for the page, if supplied.
-`data_json` | The `data` field, formatted as JSON.
-`links` | List of objects with `rel`, `href`, optional `title` and optional `type`
-`links_by_rel` | The same link objects, but indexed by their `rel` value
-`figures` | Normalized metadata about figures in the page
-`figures_by_id` | The figures data, indexed by `id` value.
-`ordinal` | The position of this post within the sequence of posts.
-`as_date` | A lambda that interprets the context as a date and adds a date object to the context (as table below).
-`as_duration` | A lambda that interprets the context as an ISO duration literal and adds an object to the context.
+| Key             | Value                                                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `author`        | An object with fields `name`, `uri`, and `email`; the latter two may be null                                               |
+| `body_html`     | The text of the page, converted to HTML fragments                                                                          |
+| `dotdotslash`   | Relative URL to the root of the blog: a sequence zero or more repetitions of `../` that can be prepended to a relative URL |
+| `href`          | URL of the page, relative to the base URL of the blog                                                                      |
+| `name`          | Name of the page, formed from the file name without `.md` or `.markdown` suffix                                            |
+| `published`     | A date object, as described below                                                                                          |
+| `tags`          | If this page has tags, then a list of tag objects with `label`, `href`, and `count` fields                                 |
+| `updated`       | A date object, as described below, or null                                                                                 |
+| `summary`       | Plain-text summary of the page, if supplied.                                                                               |
+| `data`          | Structured data for the page, if supplied.                                                                                 |
+| `data_json`     | The `data` field, formatted as JSON.                                                                                       |
+| `links`         | List of objects with `rel`, `href`, optional `title` and optional `type`                                                   |
+| `links_by_rel`  | The same link objects, but indexed by their `rel` value                                                                    |
+| `figures`       | Normalized metadata about figures in the page                                                                              |
+| `figures_by_id` | The figures data, indexed by `id` value.                                                                                   |
+| `ordinal`       | The position of this post within the sequence of posts.                                                                    |
+| `as_date`       | A lambda that interprets the context as a date and adds a date object to the context (as table below).                     |
+| `as_duration`   | A lambda that interprets the context as an ISO duration literal and adds an object to the context.                         |
 
 Date objects are a halfway house to proper localization of dates. They contain
 the following fields:
 
-Key | Value | Example
---- | --- | ---
-`day_2digits` | Day of month as two digit number | `27`
-`day` | Day of month (1 or 2 digits) | `27`
-`iso_date` | Numeric date in ISO order | `2025-07-27`
-`iso_datetime` | Numeric date and time in ISO order | `2025-07-27T18:02:55.672711+01:00`
-`month_2digits` | Month as a two-digit number | `07`
-`month_name` | Full name of month | `July`
-`month` | Month as a number (1 or 2 digits) | `7`
-`year` | Year as a four-digit number | `2025`
+| Key             | Value                              | Example                            |
+| --------------- | ---------------------------------- | ---------------------------------- |
+| `day_2digits`   | Day of month as two digit number   | `27`                               |
+| `day`           | Day of month (1 or 2 digits)       | `27`                               |
+| `iso_date`      | Numeric date in ISO order          | `2025-07-27`                       |
+| `iso_datetime`  | Numeric date and time in ISO order | `2025-07-27T18:02:55.672711+01:00` |
+| `month_2digits` | Month as a two-digit number        | `07`                               |
+| `month_name`    | Full name of month                 | `July`                             |
+| `month`         | Month as a number (1 or 2 digits)  | `7`                                |
+| `year`          | Year as a four-digit number        | `2025`                             |
 
 The objects representing figures have the following fields:
 
-Key | Value
---- | ---
-`id` | Shorthand used to reference the image in the Markdown code
-`src` | URL of image data
-`srcset` | URLs of image data for high-density displays, or blank.
-`width` | Width on page in CSS units
-`height` | Height on page on CSS units
-`caption_html` | Optional caption for the figure
-`description_html` | Optional long description for the figure
+| Key                | Value                                                      |
+| ------------------ | ---------------------------------------------------------- |
+| `id`               | Shorthand used to reference the image in the Markdown code |
+| `src`              | URL of image data                                          |
+| `srcset`           | URLs of image data for high-density displays, or blank.    |
+| `width`            | Width on page in CSS units                                 |
+| `height`           | Height on page on CSS units                                |
+| `caption_html`     | Optional caption for the figure                            |
+| `description_html` | Optional long description for the figure                   |
 
 When rendering the `figure.html` template, the above fields comprise the context
 for the template. There is an additional field
@@ -281,26 +288,26 @@ for the template. There is an additional field
 
 Index pages have the following context:
 
-Key | Value
----|---
-`is_index` | Always true
-`links` | List of objects with `rel`, `href`, optional `title` and optional `type`
-`links_by_rel` | The same link objects, but indexed by their `rel` value
-`reverse_chronological` | List of objects with the same fields as pages except without the `body` and `tags`
+| Key                     | Value                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `is_index`              | Always true                                                                        |
+| `links`                 | List of objects with `rel`, `href`, optional `title` and optional `type`           |
+| `links_by_rel`          | The same link objects, but indexed by their `rel` value                            |
+| `reverse_chronological` | List of objects with the same fields as pages except without the `body` and `tags` |
 
 The index page is the root of the site, so `dotdotslash` is always empty.
 
 Pages for combinations of tags are like index pages
 
-Key | Value
----|---
-`dotdotslash` | Relative URL to the root of the blog: a sequence zero or more repetitions of `../` that can be prepended to a relative URL
-`links` | List of objects with `rel`, `href`, optional `title` and optional `type`
-`links_by_rel` | The same link objects, but indexed by their `rel` value
-`reverse_chronological` | List of objects with the same fields as pages except without the `body` and `tags`
-`tags` | List of tag objects
-`widenings` | List of tag objects with few tags (and therefore linking to more pages)
-`narrowings` | List of tag objects with one more tag (and therefore linking to fewer pages)
+| Key                     | Value                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `dotdotslash`           | Relative URL to the root of the blog: a sequence zero or more repetitions of `../` that can be prepended to a relative URL |
+| `links`                 | List of objects with `rel`, `href`, optional `title` and optional `type`                                                   |
+| `links_by_rel`          | The same link objects, but indexed by their `rel` value                                                                    |
+| `reverse_chronological` | List of objects with the same fields as pages except without the `body` and `tags`                                         |
+| `tags`                  | List of tag objects                                                                                                        |
+| `widenings`             | List of tag objects with few tags (and therefore linking to more pages)                                                    |
+| `narrowings`            | List of tag objects with one more tag (and therefore linking to fewer pages)                                               |
 
 ## The mismiy command
 
@@ -311,16 +318,16 @@ the future are omitted.
 
 This behaviour can be adjusted with options:
 
-Option | Effect
---- | ---
-`--as-of` _date_ | Change the cut-off date for unpublished articles.
-`--drafts`, `-d` | Include unpublished articles.
-`--locale` _locale_ | Override the default locale. Must be a locale specifier like `en_GB.UTF-8`.
-`--omit-dot-html` | If set, strip the `.html` from internal hrefs. You need a server that adds the `.html` suffix.
-`--out-dir`, `-o` _path_ | Root of generated HTML tree. Default is `pub`.
-`--static-dir`, `-s` _path_ | Root of static files. Default is `static`.
-`--templates-dir`, `-t` _path_ | Directory containing mustache templates. Default is `templates`.
-`--watch`, `-w` | Watch files & rerun when they change. Implies `--draft`.
+| Option                         | Effect                                                                                         |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `--as-of` _date_               | Change the cut-off date for unpublished articles.                                              |
+| `--drafts`, `-d`               | Include unpublished articles.                                                                  |
+| `--locale` _locale_            | Override the default locale. Must be a locale specifier like `en_GB.UTF-8`.                    |
+| `--omit-dot-html`              | If set, strip the `.html` from internal hrefs. You need a server that adds the `.html` suffix. |
+| `--out-dir`, `-o` _path_       | Root of generated HTML tree. Default is `pub`.                                                 |
+| `--static-dir`, `-s` _path_    | Root of static files. Default is `static`.                                                     |
+| `--templates-dir`, `-t` _path_ |  Directory containing mustache templates. Default is `templates`.                              |
+| `--watch`, `-w`                | Watch files & rerun when they change. Implies `--draft`.                                       |
 
 Directories of pages to include in addition to `posts` can be specified on the command line.
 
@@ -330,9 +337,11 @@ posts or templates, refresh the web browser window to see the updated HTML.
 
 [Markdown]: https://commonmark.org
 [Mustache]: https://mustache.github.io
+[Pixp]: https://pipx.pypa.io/
 [Python Poetry]: https://python-poetry.org/docs/
 [Python]: https://www.python.org
 [RFC 4151]: https://www.rfc-editor.org/rfc/rfc4151
 [Strict Yaml]: https://hitchdev.com/strictyaml/
 [tz database]: https://en.wikipedia.org/wiki/Tz_database
 [UUID]: https://www.rfc-editor.org/rfc/rfc9562
+[uv]: https://docs.astral.sh/uv/

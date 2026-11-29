@@ -1,18 +1,20 @@
 # Changelog
 
-## (Unreleased changes)
+## 0.3.0 (2026-11-29)
 
 Added
 
-- [Control the amoutn of logging with `-v` and `-q`](https://mismiy.dev/2026-11-23-logging)
-- [Allow relative links to be written ending in .md](https://mismiy.dev/2026-11-22-strip-md)
-- [Add support for plural forms in templates](https://mismiy.dev/2026-09-08-pluralization)
-- [Add tags to the template context for the index page](https://mismiy.dev/2026-09-04-tags-in-index-page)
+- Add support for running the command with `python -m mismiy`.
+- [Control the amount of logging with `-v` and `-q`.](https://mismiy.dev/2026-11-23-logging)
+- [Allow relative links to be written ending in `.md`.](https://mismiy.dev/2026-11-22-strip-md)
+- [Add support for plural forms in templates.](https://mismiy.dev/2026-09-08-pluralization)
+- [Add tags to the template context for the index page.](https://mismiy.dev/2026-09-04-tags-in-index-page)
 - [Add `--server` option to run a development web server.](https://mismiy.dev/2026-09-04-server-command)
 - [Add support for separating front matter with triple-dashes instead of blank line.](https://mismiy.dev/2026-08-16-dashdashdash)
 
 Changes
 
+- [Publish on PyPI](https://mismiy.dev/2026-11-28-pypi)
 - [Moved development files to Codeberg](https://mismiy.dev/2026-11-11-codeberg)
 
 Deprecated

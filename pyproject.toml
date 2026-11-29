@@ -1,6 +1,6 @@
 [project]
 name = "mismiy"
-version = "0.3.0a0"
+version = "0.3.0"
 description = "Yet another static site generator."
 authors = [{ name = "Damian Cugley", email = "pdc@alleged.org.uk" }]
 readme = "README.md"
